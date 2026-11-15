@@ -15,7 +15,10 @@ import { GlassSurface } from './project-showcase';
 /* oxlint-disable next/no-img-element */
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { inquiryHrefForPath } from '../lib/inquiry-options';
+import {
+  inquiryHrefForPath,
+  inquiryHref as projectInquiryHref,
+} from '../lib/inquiry-options';
 import { projectTypes } from '../lib/project-routing';
 import { projectImageProps } from './project-image-props';
 import {
@@ -35,10 +38,7 @@ export const navigation = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  const inquiryHref =
-    path === '/website-erstellen-lassen'
-      ? '#website-check'
-      : inquiryHrefForPath(path);
+  const inquiryHref = inquiryHrefForPath(path);
   useEffect(() => {
     const registry = (
       document as Document & {
@@ -73,9 +73,7 @@ export function Header() {
                 !projectTypes.includes(service)
               )
                 throw new Error('Ungültige Projektart');
-              window.location.assign(
-                '/projekt-starten?service=' + encodeURIComponent(service),
-              );
+              window.location.assign(projectInquiryHref(service));
               return { status: 'briefing_open', service };
             },
           },
@@ -234,7 +232,7 @@ export function Header() {
                 </strong>
                 <a
                   className="c-button c-button-light"
-                  href="/checkout/nine-launch"
+                  href="/projekt-starten?interesse=nine-launch"
                 >
                   Nine Launch ansehen <ArrowUpRight size={17} />
                 </a>

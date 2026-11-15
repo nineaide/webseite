@@ -1,27 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { InquiryForm } from '../inquiry-form';
-import { resolveInquiryInterest } from '../../lib/inquiry-options';
 import { leadOffers } from './lead-offers';
 import { money } from '../site-data';
 import { useInquiryStatus } from '../use-inquiry-status';
 
-export function LeadForm({
-  initialPackage = '',
-  initialService = 'Website',
-}: {
-  initialPackage?: string;
-  initialService?: string;
-}) {
-  return (
-    <InquiryForm
-      initialInterest={resolveInquiryInterest(initialPackage, initialService)}
-    />
-  );
+// Old fragment-only bookmarks still reach the central request.
+export function LegacyLeadAnchor({ href }: { href: string }) {
+  useEffect(() => {
+    if (location.hash === '#website-check') location.replace(href);
+  }, [href]);
+  return null;
 }
-
-export function LeadMobileAction() {
+export function LeadMobileAction({ href }: { href: string }) {
   const received = useInquiryStatus();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -53,7 +44,7 @@ export function LeadMobileAction() {
       <span>
         Deine neue Website<strong>ab {money(leadOffers[0].price)}</strong>
       </span>
-      <a href="#website-check" className="c-button c-button-blue">
+      <a href={href} className="c-button c-button-blue">
         Unverbindlich anfragen <ArrowUpRight size={18} aria-hidden="true" />
       </a>
     </aside>

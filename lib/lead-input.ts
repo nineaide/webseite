@@ -1,6 +1,7 @@
 /* oxlint-disable no-control-regex */
 // Reject control characters in untrusted form input before storage or email.
-import { isValidInquiryPhone } from './inquiry-options';
+import { inquiryOptions, isValidInquiryPhone } from './inquiry-options';
+import { inquiryPrice } from './inquiry-pricing';
 export const leadGoals = [
   'neu',
   'relaunch',
@@ -10,18 +11,28 @@ export const leadGoals = [
   'automation',
   'ads',
   'individuell',
+  'beratung',
 ] as const;
 export const leadPackages = [
   'nine-start',
   'nine-launch',
   'nine-growth',
   'unsicher',
+  'nine-x',
   'platform-discovery',
   'custom-platform',
   'nine-scale',
   'automation-sprint',
 ] as const;
 export const leadRecipient = 'anfrage@nineai.de';
+export class LeadFieldError extends Error {
+  constructor(
+    message: string,
+    public readonly field: 'website',
+  ) {
+    super(message);
+  }
+}
 export type WebsiteLead = {
   requestId: string;
   goal: string;
@@ -62,8 +73,17 @@ export function validateLead(input: unknown): WebsiteLead {
   )
     throw new Error('Bitte lade das Formular neu und versuche es noch einmal.');
   const contact = body.kind === 'contact';
-  const goal = contact ? 'kontakt' : field('goal', 20, true);
-  const selectedPackage = contact ? 'kein' : field('package', 30, true);
+  const interest = contact ? '' : field('interest', 40);
+  const selected = inquiryOptions.find((option) => option.value === interest);
+  if (!contact && body.interest !== undefined && !selected)
+    throw new Error('Bitte wähle Beratung, ein Paket oder eine Leistung.');
+  // New clients send a canonical interest. Legacy clients retain their fields.
+  const goal = contact
+    ? 'kontakt'
+    : (selected?.goal ?? field('goal', 20, true));
+  const selectedPackage = contact
+    ? 'kein'
+    : (selected?.package ?? field('package', 30, true));
   if (
     !contact &&
     (!(leadGoals as readonly string[]).includes(goal) ||
@@ -100,8 +120,9 @@ export function validateLead(input: unknown): WebsiteLead {
         throw new Error();
       website = parsed.href;
     } catch {
-      throw new Error(
+      throw new LeadFieldError(
         'Bitte prüfe die Website-Adresse oder lass das optionale Feld frei.',
+        'website',
       );
     }
   }
@@ -123,6 +144,17 @@ export function validateLead(input: unknown): WebsiteLead {
         .slice(0, 160);
   }
   let message = field('message', 2000, contact);
+  if (selected) {
+    // Store a server-derived snapshot in the existing lead and notification.
+    // This preserves the stated interest and price without a parallel store.
+    message = [
+      `Interesse: ${selected.label} (${selected.value})`,
+      `Preisorientierung: ${inquiryPrice(selected.value)}`,
+      'Unverbindliche Anfrage. Endgültiger Umfang und Preis nach persönlicher Abstimmung.',
+      '',
+      message,
+    ].join('\n');
+  }
   if (contact) {
     const company = field('company', 150);
     if (/[\r\n]/.test(company)) throw new Error('Bitte prüfe den Firmennamen.');

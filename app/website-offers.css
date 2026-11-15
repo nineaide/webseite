@@ -94,6 +94,21 @@
   margin-top: 17px;
   font-size: 0.875rem;
 }
+@media (min-width: 651px) {
+  /* Share content rows so wrapped notes cannot move individual buttons. */
+  .website-offer-grid-detailed > .website-offer {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 7;
+    row-gap: 0;
+  }
+  .website-offer-grid-detailed .website-offer ul {
+    align-content: start;
+  }
+  .website-offer-grid-detailed .website-offer > .c-button {
+    margin-top: 0;
+  }
+}
 .website-offer-terms {
   margin-top: 22px;
   display: flex;

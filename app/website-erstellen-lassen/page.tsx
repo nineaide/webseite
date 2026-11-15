@@ -10,7 +10,8 @@ import {
 import { FAQAnswers } from '../faq-answers';
 import { Footer } from '../site-footer';
 import { Header } from '../site-chrome';
-import { LeadForm, LeadMobileAction } from './website-lead';
+import { LeadMobileAction, LegacyLeadAnchor } from './website-lead';
+import { redirect } from 'next/navigation';
 import { HeroShowcase, ProjectGallery } from '../project-showcase';
 import { projectImageProps } from '../project-image-props';
 import { Locations } from '../locations';
@@ -18,7 +19,11 @@ import { GooglePartnerBadge } from '../google-partner-badge';
 import { leadOffers } from './lead-offers';
 import { leadReferenceIds } from '../reference-data';
 import { money } from '../site-data';
-import { inquiryOptions } from '../../lib/inquiry-options';
+import {
+  inquiryHref,
+  resolveInquiryQuery,
+  type InquiryQuery,
+} from '../../lib/inquiry-options';
 import { PageStructuredData } from '../structured-data';
 import { findSeoPage } from '../../lib/seo-pages';
 import { pageMetadata } from '../../lib/seo-metadata';
@@ -60,15 +65,16 @@ const faqs = [
 export default async function WebsiteLeadPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paket?: string; service?: string }>;
+  searchParams: Promise<InquiryQuery>;
 }) {
   const query = await searchParams;
-  const requestedPackage = query.paket;
-  const initialPackage =
-    requestedPackage === 'nine-x' ||
-    inquiryOptions.some((offer) => offer.value === requestedPackage)
-      ? requestedPackage
-      : '';
+  if (
+    query.interesse !== undefined ||
+    query.paket !== undefined ||
+    query.service !== undefined
+  )
+    redirect(inquiryHref(resolveInquiryQuery(query), query));
+  const requestHref = inquiryHref('website', query);
   return (
     <div className="figma-site lead-page">
       <PageStructuredData path="/website-erstellen-lassen" />
@@ -85,7 +91,7 @@ export default async function WebsiteLeadPage({
               wir, welche Inhalte und Funktionen du brauchst.
             </p>
             <div className="lead-hero-actions">
-              <a href="#website-check" className="c-button c-button-light">
+              <a href={requestHref} className="c-button c-button-light">
                 Unverbindlich anfragen{' '}
                 <ArrowUpRight size={20} aria-hidden="true" />
               </a>
@@ -130,11 +136,7 @@ export default async function WebsiteLeadPage({
               >
                 <h3 id="lead-offers-title">Dein Einstieg auf einen Blick.</h3>
                 {leadOffers.map((offer) => (
-                  <a
-                    key={offer.slug}
-                    href="#website-check"
-                    data-lead-package={offer.slug}
-                  >
+                  <a key={offer.slug} href={inquiryHref(offer.slug, query)}>
                     <span>
                       <strong>{offer.name}</strong>
                       <small>
@@ -151,8 +153,7 @@ export default async function WebsiteLeadPage({
                   </a>
                 ))}
                 <a
-                  href="#website-check"
-                  data-lead-package="unsicher"
+                  href={inquiryHref('nine-x', query)}
                   className="lead-custom-entry"
                 >
                   <span>
@@ -169,10 +170,16 @@ export default async function WebsiteLeadPage({
                 </p>
               </div>
             </div>
-            <LeadForm
-              initialPackage={initialPackage}
-              initialService={query.service}
-            />
+            <div id="website-check" className="lead-request-entry">
+              <h3>Deine Projektanfrage</h3>
+              <p>
+                Wähle deinen Einstieg und erzähl uns, was du vorhast. Wenn du
+                noch unsicher bist, beraten wir dich.
+              </p>
+              <a href={requestHref} className="c-button c-button-blue">
+                Projekt anfragen <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </section>
         <GooglePartnerBadge />
@@ -193,10 +200,7 @@ export default async function WebsiteLeadPage({
                 <ArrowUpRight size={19} aria-hidden="true" />
               </a>
             </div>
-            <ProjectGallery
-              ids={leadReferenceIds}
-              inquiryHref="#website-check"
-            />
+            <ProjectGallery ids={leadReferenceIds} inquiryHref={requestHref} />
           </div>
           <Locations className="lead-wrap" />
         </section>
@@ -289,7 +293,8 @@ export default async function WebsiteLeadPage({
         </section>
       </main>
       <Footer />
-      <LeadMobileAction />
+      <LeadMobileAction href={requestHref} />
+      <LegacyLeadAnchor href={requestHref} />
     </div>
   );
 }

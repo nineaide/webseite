@@ -172,3 +172,194 @@
     animation: none;
   }
 }
+.inquiry-page {
+  max-width: 1120px;
+  margin: 0 auto 80px;
+}
+.figma-site .inquiry-page > h1 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  margin: 0 0 40px;
+}
+.inquiry-wizard {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  scroll-margin-top: 110px;
+}
+.inquiry-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.inquiry-main {
+  min-width: 0;
+}
+.inquiry-wizard [hidden] {
+  display: none !important;
+}
+.inquiry-steps {
+  display: flex;
+  gap: 16px;
+  padding: 0;
+  margin: 0 0 36px;
+  list-style: none;
+}
+.inquiry-steps li {
+  flex: 1;
+  border-top: 2px solid #cbd5e4;
+  padding-top: 12px;
+  color: #526079;
+  font-size: 0.875rem;
+}
+.inquiry-steps [aria-current] {
+  color: #0a4fd8;
+  border-color: #0a4fd8;
+  font-weight: 600;
+}
+.inquiry-steps .is-complete {
+  border-color: #7b9ed4;
+}
+.inquiry-wizard fieldset {
+  margin: 0;
+}
+.inquiry-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0;
+}
+.inquiry-choices label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 14px;
+  border: 1px solid #bdc9db;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.inquiry-choices label.is-selected {
+  background: #eaf1fb;
+  border-color: #0a4fd8;
+}
+.inquiry-choices label:focus-within {
+  outline: 2px solid #0a4fd8;
+  outline-offset: 3px;
+}
+.inquiry-choices input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #0a4fd8;
+}
+.inquiry-wizard .inquiry-price-note {
+  color: #526079;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+.inquiry-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+.inquiry-actions .inquiry-back {
+  background: transparent;
+  color: #142139;
+  border: 1px solid #bdc9db;
+}
+.inquiry-wizard .inquiry-actions button[type='submit'] {
+  width: auto;
+  flex: 1;
+}
+.inquiry-wizard .inquiry-error {
+  margin: 20px 0 0;
+}
+.inquiry-summary {
+  min-width: 0;
+  padding: 0 0 0 28px;
+  border-left: 1px solid #cbd5e4;
+}
+.inquiry-summary summary {
+  min-height: 44px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.inquiry-summary-content > section {
+  padding: 18px 0;
+  border-bottom: 1px solid #dce3ed;
+}
+.inquiry-summary-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.figma-site .inquiry-summary h3 {
+  font-size: 1rem;
+  margin: 0;
+  letter-spacing: 0;
+}
+.inquiry-summary-heading button {
+  min-height: 44px;
+  padding: 8px 0 8px 12px;
+  color: #0a4fd8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inquiry-summary p {
+  margin: 4px 0;
+  color: #526079;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inquiry-summary-price {
+  display: block;
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.inquiry-summary .inquiry-summary-note {
+  font-size: 0.8125rem;
+  margin-top: 20px;
+}
+@media (max-width: 800px) {
+  .inquiry-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .inquiry-summary {
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid #cbd5e4;
+  }
+  .inquiry-summary summary {
+    font-size: 1.2rem;
+  }
+}
+@media (max-width: 450px) {
+  .inquiry-choices {
+    grid-template-columns: 1fr;
+  }
+  .inquiry-steps {
+    gap: 10px;
+  }
+  .inquiry-wizard {
+    padding: 0;
+  }
+  .inquiry-actions {
+    flex-wrap: wrap;
+  }
+}

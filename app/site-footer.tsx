@@ -11,10 +11,7 @@ import './site-footer.css';
 export function Footer() {
   const received = useInquiryStatus();
   const path = usePathname();
-  const contactHref =
-    path === '/website-erstellen-lassen'
-      ? '#website-check'
-      : inquiryHrefForPath(path);
+  const contactHref = inquiryHrefForPath(path);
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
@@ -37,7 +34,7 @@ export function Footer() {
         <nav className="site-footer-links" aria-label="Footer-Navigation">
           <a href="/ueber-nine">Über 9.ai</a>
           <a href="/loesungen">Services</a>
-          <a href={businessPhone?.href ?? contactHref}>
+          <a href={businessPhone?.href ?? '/#kontakt'}>
             {businessPhone ? 'Anrufen' : 'Kontakt'}
           </a>
           <a href="/impressum">Impressum</a>

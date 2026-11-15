@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { Header, Footer } from '../site-chrome';
 import { services, packages } from '../site-data';
 import {
@@ -12,6 +12,12 @@ import {
   Legal,
 } from '../subpages';
 import PackageRequest from '../package-request';
+import {
+  inquiryHref,
+  normalizeInquiryInterest,
+  resolveInquiryQuery,
+  type InquiryQuery,
+} from '../../lib/inquiry-options';
 import WebsitePage from '../website-page';
 import { breadcrumbsFor, findSeoPage } from '../../lib/seo-pages';
 import { findEditorialPage } from '../content';
@@ -107,32 +113,24 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<InquiryQuery>;
 }) {
   const key = (await params).slug.join('/');
   if (key === 'projekte/prime-energie')
     permanentRedirect('/projekte/entwurf-energie');
+  const query = await searchParams;
+  const initialInterest = resolveInquiryQuery(query);
+  if (key.startsWith('checkout/')) {
+    const value = normalizeInquiryInterest(key.slice('checkout/'.length));
+    if (!value) notFound();
+    redirect(inquiryHref(value, query));
+  }
   if (!info(key)) notFound();
-  const requested = (await searchParams).service;
-  const initialService =
-    requested &&
-    [
-      'Website',
-      'Plattform',
-      'KI & Automation',
-      'Growth',
-      'CRM',
-      'crm',
-      'website',
-      'relaunch',
-      'plattform',
-      'automation',
-      'ads',
-      'allgemein',
-      'Noch unklar',
-    ].includes(requested)
-      ? requested
-      : undefined;
+  if (
+    key === 'projekt-starten' &&
+    (query.paket !== undefined || query.service !== undefined)
+  )
+    redirect(inquiryHref(initialInterest, query));
   let content;
   const editorial = findEditorialPage('/' + key);
   const seoPage = findSeoPage('/' + key);
@@ -140,8 +138,6 @@ export default async function Page({
   else if (key === 'websites') content = <WebsitePage />;
   else if (services.some((s) => s.slug === key))
     content = <ServicePage slug={key} />;
-  else if (key.startsWith('checkout/'))
-    content = <PackageRequest key={key} slug={key.split('/')[1]} />;
   else
     switch (key) {
       case 'wissen':
@@ -164,10 +160,7 @@ export default async function Page({
         break;
       case 'projekt-starten':
         content = (
-          <PackageRequest
-            key={key + initialService}
-            initialService={initialService}
-          />
+          <PackageRequest key={key} initialInterest={initialInterest} />
         );
         break;
       default:

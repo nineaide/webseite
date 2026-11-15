@@ -1590,3 +1590,12 @@
     transform: none;
   }
 }
+.lead-request-entry {
+  align-self: center;
+  padding: 28px 0;
+  max-width: 460px;
+}
+.lead-request-entry p {
+  margin: 16px 0 24px;
+  line-height: 1.6;
+}

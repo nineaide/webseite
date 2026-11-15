@@ -1,3 +1,4 @@
+import { inquiryHref } from '../lib/inquiry-options';
 /* oxlint-disable next/no-img-element */
 import './home-about.css';
 import { ArrowUpRight } from 'lucide-react';
@@ -117,9 +118,7 @@ export function Solutions() {
 }
 export function ServicePage({ slug }: { slug: string }) {
   const s = services.find((s) => s.slug === slug)!;
-  const href = s.package
-    ? '/checkout/' + s.package
-    : '/projekt-starten?service=' + encodeURIComponent(s.project);
+  const href = s.package ? inquiryHref(s.package) : inquiryHref(s.project);
   const entryPackage = packages.find((p) => p.slug === s.package);
   return (
     <>
@@ -274,7 +273,7 @@ export function Parkesicher() {
         kicker="KUNDENPROJEKT / PLATTFORM & ANBIETERSYSTEM"
         title="ParkeSicher. Vom Parkplatz zur Plattform."
         lead="Parkplätze finden und buchen. Ankünfte koordinieren, Preise pflegen und den Betrieb in einem zusammenhängenden System organisieren."
-        href="/projekt-starten?service=Plattform"
+        href="/projekt-starten?interesse=webapp"
         label="Projekt anfragen"
       />
       <div className="n-case-facts">

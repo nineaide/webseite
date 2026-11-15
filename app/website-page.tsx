@@ -28,7 +28,7 @@ export default function WebsitePage() {
               Website-Pakete vergleichen <ArrowUpRight size={19} />
             </a>
             <a
-              href="/website-erstellen-lassen?service=Website#website-check"
+              href="/projekt-starten?interesse=website"
               className="c-inline-link"
             >
               Projekt anfragen <ArrowUpRight size={17} />

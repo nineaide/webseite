@@ -82,46 +82,71 @@ assert.equal(
 assert.equal(
   concurrent.filter((response) => response.status === 429).length,
   3,
-  'Atomic rate limit rejects excess concurrent requests',
+  'Atomic rate limit rejects excess concurrent requests: ' +
+    JSON.stringify(
+      await Promise.all(
+        concurrent.map(async (response) => ({
+          status: response.status,
+          body: await response.clone().text(),
+        })),
+      ),
+    ),
 );
 const page = await fetch(
-  origin + '/website-erstellen-lassen?paket=nine-growth&utm_source=test',
+  origin + '/projekt-starten?interesse=nine-growth&utm_source=test',
 );
 const html = await page.text();
 assert.equal(page.status, 200);
 assert.equal((html.match(/<h1\b/g) || []).length, 1);
-assert.match(
-  html,
-  /<link rel="canonical" href="https:\/\/www\.nineai\.de\/website-erstellen-lassen"/,
-);
 assert.match(html, /<option value="nine-growth" selected=""/);
-assert.match(html, /mailto:anfrage@nineai.de/);
-assert.match(html, /1\.990/);
-assert.match(html, /6\.900/);
-assert.match(html, /name="phone"/);
-assert.match(html, /Anfrage senden/);
-assert.match(html, /Nachricht hinzufügen/);
-assert.doesNotMatch(
-  html,
-  /Bestellentwurf|Bestellschritte|Zahlung noch nicht freigeschaltet/,
-);
-assert.match(html, /parkesicher-desktop/);
+assert.match(html, /Wie können wir dir helfen/);
+assert.match(html, /Erzähl uns von deinem Vorhaben/);
+assert.match(html, /Wie können wir dich erreichen/);
+assert.match(html, /Deine Anfrage/);
 assert.match(html, /12\.900/);
+const landing = await (
+  await fetch(origin + '/website-erstellen-lassen')
+).text();
+assert.doesNotMatch(landing, /class="inquiry-form/);
+assert.match(landing, /parkesicher-desktop/);
 assert.equal(
-  (html.match(/<div\b[^>]*data-slot="accordion-content"[^>]*>/g) || []).filter(
-    (panel) => /\shidden=""/.test(panel),
-  ).length,
+  (
+    landing.match(/<div\b[^>]*data-slot="accordion-content"[^>]*>/g) || []
+  ).filter((panel) => /\shidden=""/.test(panel)).length,
   7,
-  'All FAQ answers start collapsed',
 );
-for (const slug of ['nine-start', 'nine-launch', 'nine-growth', 'unsicher']) {
-  const selectedHtml = await (
-    await fetch(origin + '/website-erstellen-lassen?paket=' + slug)
-  ).text();
-  assert.match(
-    selectedHtml,
-    new RegExp('<option value="' + slug + '" selected=""'),
+for (const [legacy, current] of [
+  ['nine-start', 'nine-start'],
+  ['nine-launch', 'nine-launch'],
+  ['nine-growth', 'nine-growth'],
+  ['unsicher', 'nine-x'],
+]) {
+  const response = await fetch(
+    origin + '/website-erstellen-lassen?paket=' + legacy + '&utm_source=legacy',
+    { redirect: 'manual' },
   );
+  assert.equal(response.status, 307);
+  assert.equal(
+    response.headers.get('location'),
+    '/projekt-starten?interesse=' + current + '&utm_source=legacy',
+  );
+}
+for (const interest of [
+  'nine-start',
+  'nine-launch',
+  'nine-growth',
+  'nine-x',
+  'beratung',
+  'crm',
+  'website-ueberarbeiten',
+]) {
+  const result = await send({
+    ...lead,
+    requestId: randomUUID(),
+    email: randomUUID() + '@example.test',
+    interest,
+  });
+  assert.equal(result.status, 201, await result.clone().text());
 }
 for (const phone of ['', 'not-a-phone', '123']) {
   assert.equal(

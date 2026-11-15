@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 const origin = (process.argv[2] || 'http://localhost:3001').replace(/\/$/, '');
@@ -25,6 +25,20 @@ const paths = [...new Set([...publicPaths, ...privatePaths])];
 const results = [],
   titles = new Set();
 for (const path of paths) {
+  if (path.startsWith('/checkout/')) {
+    const response = await fetch(origin + path, { redirect: 'manual' });
+    const expected = '/projekt-starten?interesse=' + path.split('/').at(-1);
+    const pass =
+      response.status === 307 && response.headers.get('location') === expected;
+    results.push({
+      path,
+      status: response.status,
+      pass,
+      location: response.headers.get('location'),
+    });
+    console.log(pass ? 'PASS redirect' : 'FAIL redirect', path);
+    continue;
+  }
   const response = await fetch(origin + path),
     html = await response.text();
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];

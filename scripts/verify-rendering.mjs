@@ -42,6 +42,16 @@ const pages = [];
 const titles = new Set();
 const fontUrls = new Set();
 for (const path of routes) {
+  if (path.startsWith('/checkout/')) {
+    const response = await fetch(origin + path, { redirect: 'manual' });
+    assert.equal(response.status, 307, path + ' redirects');
+    assert.equal(
+      response.headers.get('location'),
+      '/projekt-starten?interesse=' + path.split('/').at(-1),
+    );
+    console.log('PASS redirect', path);
+    continue;
+  }
   const response = await fetch(origin + path);
   const html = await response.text();
   const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1] || '';

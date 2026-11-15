@@ -29,10 +29,10 @@ export const inquiryOptions: InquiryOption[] = [
     group: 'Pakete',
   },
   {
-    value: 'unsicher',
-    label: 'Nine X / Individuelles Projekt',
+    value: 'nine-x',
+    label: 'Nine X',
     goal: 'individuell',
-    package: 'unsicher',
+    package: 'nine-x',
     group: 'Pakete',
   },
   {
@@ -65,20 +65,20 @@ export const inquiryOptions: InquiryOption[] = [
   },
   {
     value: 'website',
-    label: 'Website',
+    label: 'Neue Website',
     goal: 'neu',
     package: 'unsicher',
     group: 'Leistungen',
   },
   {
-    value: 'relaunch',
+    value: 'website-ueberarbeiten',
     label: 'Bestehende Website überarbeiten',
     goal: 'relaunch',
     package: 'unsicher',
     group: 'Leistungen',
   },
   {
-    value: 'plattform',
+    value: 'webapp',
     label: 'Web-App oder Buchungsplattform',
     goal: 'plattform',
     package: 'unsicher',
@@ -106,32 +106,65 @@ export const inquiryOptions: InquiryOption[] = [
     group: 'Leistungen',
   },
   {
-    value: 'allgemein',
-    label: 'Noch offen / Persönlich besprechen',
-    goal: 'individuell',
+    value: 'beratung',
+    label: 'Beratung gewünscht',
+    goal: 'beratung',
     package: 'unsicher',
     group: 'Leistungen',
   },
 ];
 
-export function resolveInquiryInterest(packageValue = '', service = '') {
-  const requested = packageValue === 'nine-x' ? 'unsicher' : packageValue;
-  if (inquiryOptions.some((option) => option.value === requested))
-    return requested;
-  const services: Record<string, string> = {
-    Website: 'website',
-    Plattform: 'plattform',
-    CRM: 'crm',
-    'KI & Automation': 'automation',
-    Growth: 'ads',
-    'Noch unklar': 'allgemein',
+// Retain all published identifiers while using one vocabulary for new links.
+export function normalizeInquiryInterest(value = '') {
+  const aliases: Record<string, string> = {
+    unsicher: 'nine-x',
+    'nine-x-individuell': 'nine-x',
+    allgemein: 'beratung',
+    'noch unklar': 'beratung',
+    relaunch: 'website-ueberarbeiten',
+    'website-optimieren': 'website-ueberarbeiten',
+    'website-neu': 'website',
+    plattform: 'webapp',
+    'ki & automation': 'automation',
+    growth: 'ads',
   };
-  const interest = services[service] ?? service;
+  const input = value.trim().toLowerCase();
+  const interest = aliases[input] ?? input;
   return inquiryOptions.some((option) => option.value === interest)
     ? interest
-    : 'allgemein';
+    : '';
 }
-
+export type InquiryQuery = Record<string, string | string[] | undefined>;
+const single = (value: string | string[] | undefined) =>
+  typeof value === 'string' ? value : '';
+export function resolveInquiryQuery(query: InquiryQuery) {
+  return (
+    normalizeInquiryInterest(single(query.interesse)) ||
+    normalizeInquiryInterest(single(query.paket)) ||
+    normalizeInquiryInterest(single(query.service))
+  );
+}
+export function resolveInquiryInterest(packageValue = '', service = '') {
+  return (
+    normalizeInquiryInterest(packageValue) || normalizeInquiryInterest(service)
+  );
+}
+export function inquiryHref(interest = '', query: InquiryQuery = {}) {
+  const params = new URLSearchParams();
+  const normalized = normalizeInquiryInterest(interest);
+  if (normalized) params.set('interesse', normalized);
+  for (const key of [
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_content',
+    'utm_term',
+  ]) {
+    const value = single(query[key]);
+    if (value) params.set(key, value.slice(0, 160));
+  }
+  return '/projekt-starten' + (params.size ? '?' + params.toString() : '');
+}
 export function isValidInquiryPhone(phone: string) {
   const value = phone.trim();
   const digits = value.replace(/\D/g, '');
@@ -148,9 +181,9 @@ export function inquiryHrefForPath(path: string) {
       : path.startsWith('/plattformen-web-apps/kundenportale')
         ? 'crm'
         : path.startsWith('/plattformen-web-apps')
-          ? 'plattform'
-          : path.startsWith('/websites')
+          ? 'webapp'
+          : path.startsWith('/websites') || path === '/website-erstellen-lassen'
             ? 'website'
             : '';
-  return '/projekt-starten' + (service ? '?service=' + service : '');
+  return path === '/projekt-starten' ? '#anfrage' : inquiryHref(service);
 }

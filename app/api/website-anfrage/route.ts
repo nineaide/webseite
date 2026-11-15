@@ -1,4 +1,8 @@
-import { validateLead, type WebsiteLead } from '../../../lib/lead-input';
+import {
+  validateLead,
+  LeadFieldError,
+  type WebsiteLead,
+} from '../../../lib/lead-input';
 import { leadDatabase } from '../../../lib/lead-store';
 import { notifyLead } from '../../../lib/lead-notification';
 
@@ -78,6 +82,7 @@ export async function POST(request: Request) {
       return json({ error: 'Die Anfrage ist zu lang.' }, 413);
     return json(
       {
+        ...(error instanceof LeadFieldError ? { field: error.field } : {}),
         error:
           error instanceof SyntaxError
             ? 'Bitte prüfe deine Anfrage.'

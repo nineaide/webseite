@@ -96,7 +96,7 @@ export function PackageCards({
                 'c-button ' +
                 (slug === 'nine-growth' ? 'c-button-light' : 'c-button-blue')
               }
-              href={'/checkout/' + slug}
+              href={'/projekt-starten?interesse=' + slug}
             >
               Unverbindlich anfragen
               <ArrowUpRight size={18} />

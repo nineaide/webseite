@@ -613,8 +613,10 @@ export function InquiryForm({
                   </section>
                 ))}
                 <p className="inquiry-summary-note">
-                  {taxNotice} Der endgültige Preis steht in deinem persönlichen
-                  Angebot.
+                  Wir prüfen deine Anfrage und melden uns persönlich bei dir.
+                  Die angezeigten Preise dienen zur Orientierung. Den genauen
+                  Leistungsumfang und den endgültigen Preis stimmen wir nach
+                  der Beratung mit dir ab.
                 </p>
               </div>
             </details>
